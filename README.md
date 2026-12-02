@@ -2,9 +2,15 @@
 
 **Your camera roll, made sellable.** Point stockroom at a folder of photos. It edits each one, checks it against what stock sites refuse, writes the title and keywords, and tells you which ones to submit.
 
+<p align="center"><img src="docs/before-after.gif" width="560" alt="Wipe between an iPhone sunset with heavy baked-in HDR and stockroom's calmer, natural edit."></p>
+
 ```bash
 python stockroom.py ~/Pictures/trip -o ~/Pictures/trip-stock
 ```
+
+Every run ends in a review sheet: before and after, the verdict, why, and the keywords it wrote.
+
+<p align="center"><img src="docs/review.jpg" width="720" alt="stockroom review sheet: a photo marked SUBMIT 6/10 with its title, edits, QA numbers and 49 keywords."></p>
 
 ## What you get
 
