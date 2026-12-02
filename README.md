@@ -1,0 +1,64 @@
+# stockroom
+
+**Your camera roll, made sellable.** Point stockroom at a folder of photos. It edits each one, checks it against what stock sites refuse, writes the title and keywords, and tells you which ones to submit.
+
+```bash
+python stockroom.py ~/Pictures/trip -o ~/Pictures/trip-stock
+```
+
+## What you get
+
+| File | What it is |
+|---|---|
+| `edited/` | Upload-ready JPEGs in sRGB, with title, keywords and caption embedded (IPTC/XMP) and the camera EXIF kept |
+| `adobe_stock.csv` | Bulk metadata for Adobe Stock's CSV upload, covering only the photos marked *submit* |
+| `review.html` | Before and after for every photo, with its verdict, score, edits, QA numbers and keywords |
+| `results.json` | Everything above, machine-readable |
+
+## What it does to each photo
+
+1. **Loads it right.** JPEG, HEIC and RAW (DNG, CR2/CR3, NEF, ARW, RAF) are all read, with EXIF orientation honoured. iPhone Display P3 is converted to the sRGB Adobe requires.
+2. **Levels it.** Line detection finds the horizon or the verticals. It rotates only when the lines agree and the tilt looks like a mistake (0.3°–5°), then crops the empty corners.
+3. **Edits like a careful human.** The edit is conservative:
+   - black and white points;
+   - a midtone lift for flat frames;
+   - 30% local contrast;
+   - a white-balance fix that leaves golden hour alone;
+   - vibrance on dull photos, a saturation pull-back on photos already over-cooked by phone HDR;
+   - denoise only when noise is measurable.
+
+   Every step is capped, because "heavily edited" is a top refusal reason.
+4. **Sizes it.** 48 MP phone files come down to 24 MP, which is the real detail and looks sharper at the 100% view reviewers use. Output stays within Adobe's 4–100 MP and 45 MB limits; anything under Alamy's 17 MB-open floor is flagged.
+5. **Checks it like a reviewer.** It measures sharpness, noise and clipped highlights and shadows. It also finds near-duplicates across the batch, which Adobe refuses as "slight variations".
+6. **Keywords it.** Claude looks at each photo and writes:
+   - a title under 70 characters;
+   - up to 49 keywords, strongest first (Adobe ranks on the first 10);
+   - an Adobe category and an Alamy caption;
+   - flags for recognisable people, logos and property-release risk;
+   - a commercial score and a verdict: **submit**, **hold** or **reject**.
+7. **Keeps private files out.** Filenames matching ID, headshot, passport, licence, badge or screenshot are never touched (`--exclude` to change).
+
+Rules checked Dec 2 2026 against Adobe's contributor help pages (photo requirements, refusal reasons, titles and keywords) and Alamy's contributor QC pages. Both change, so re-check them each quarter.
+
+## Setup
+
+```bash
+brew install exiftool
+uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python stockroom.py <folder> -o <out>
+```
+
+Keywording runs through the signed-in `claude` CLI, at about $0.03 per batch of six. If `ANTHROPIC_API_KEY` is set, it uses the API instead. `--no-ai` skips it, and you still get the edits and QA.
+
+Set `STOCKROOM_AUTHOR="Your Name"` (or pass `--author`) to embed the creator name.
+
+## Good to know
+
+- **Start from originals.** Phone JPEGs that already have heavy HDR baked in get held for "over-processed" no matter what. Start from untouched originals or ProRAW.
+- **Alamy doesn't accept AI-generated images.** Keep generative fills out of anything going there.
+- **Releases.** Anything with recognisable people or property needs a release. stockroom flags these and doesn't submit them.
+- **Low memory?** On 8 GB Macs, run one batch at a time. `--max-mp` lowers the working size further if needed.
+
+## License
+
+MIT.

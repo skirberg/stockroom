@@ -1,0 +1,6 @@
+opencv-python-headless
+numpy
+pillow
+pillow-heif
+rawpy
+anthropic
