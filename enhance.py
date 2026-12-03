@@ -5,8 +5,8 @@
 1. Real-ESRGAN x4 upscales the region (tiled, runs on the Apple GPU).
 2. YOLO11-pose finds the face (eyes + nose) in the upscaled region.
 3. GFPGAN v1.4 restores that face on an aligned 512x512 crop.
-4. The restored face is blended back with a feathered mask at --face strength (0.65 by default), so detail comes
-   back without the waxy, generated look that full-strength face restoration gives.
+4. Face restoration is OFF by default (--face 0): even at 35% it visibly changed his features (Dec 3 2026 check),
+   so faces come only from the real pixels. Pass --face 0.2-0.35 only for tiny, unrecognisable faces.
 Weights live in ~/dev/models (official Real-ESRGAN v0.1.0 and GFPGAN v1.3.0 releases).
 """
 import argparse, sys
@@ -79,7 +79,8 @@ def restore_face(gfp, img, pts, strength):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("image"); ap.add_argument("box", nargs=4, type=int)
-    ap.add_argument("-o", "--out", required=True); ap.add_argument("--face", type=float, default=0.65)
+    ap.add_argument("-o", "--out", required=True); ap.add_argument("--face", type=float, default=0.0)
+    ap.add_argument("--esrgan", type=float, default=0.5, help="share of the Real-ESRGAN result vs a plain Lanczos resize")
     a = ap.parse_args()
     im = np.asarray(Image.open(a.image).convert("RGB")).astype(np.float32) / 255
     x0, y0, x1, y1 = a.box
@@ -87,7 +88,7 @@ def main():
     up = upscale(load("RealESRGAN_x4plus.pth"), region)
     # Real-ESRGAN alone smooths film grain into paint; keep 20% of a plain Lanczos upscale for texture
     lz = cv2.resize(region, (up.shape[1], up.shape[0]), interpolation=cv2.INTER_LANCZOS4)
-    up = np.clip(0.65 * up + 0.35 * lz, 0, 1)
+    up = np.clip(a.esrgan * up + (1 - a.esrgan) * lz, 0, 1)
     pts = face_points(up)
     if pts is not None and a.face > 0:
         up, crop, out = restore_face(load("GFPGANv1.4.pth"), up, pts, a.face)
