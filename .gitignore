@@ -43,3 +43,5 @@ logs/
 # local only
 CLAUDE.md
 .claude/
+!docs/
+!docs/**
