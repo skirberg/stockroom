@@ -58,6 +58,26 @@ Keywording runs through the signed-in `claude` CLI, at about $0.03 per batch of 
 
 Set `STOCKROOM_AUTHOR="Your Name"` (or pass `--author`) to embed the creator name.
 
+## Profile and dating photos
+
+Same engine, pointed at photos of one person instead of stock.
+
+| Tool | What it does |
+|---|---|
+| `screen.py items.json me --ref you.jpg` | First pass over a whole library: is it you, is it private, how good is it for a profile. Resumable. |
+| `grade.py folder/` | Three independent vision raters (Photofeeler's attractive / trustworthy / confident scale) times a technical check on face size, sharpness and exposure. |
+| `panel.py folder/` | Six simulated dating-app personas rate each photo and pick the one they'd want first. A simulation, not real people. |
+| `enhance.py` | Real-ESRGAN upscale blended with Lanczos. Face restoration is off by default: GFPGAN visibly changed features even at 35%. |
+| `touchup.py in.jpg out.jpg` | MediaPipe 478-point landmarks drive light and shading only: a jaw shadow, gentle face light, skin smoothing at 25% that skips eyes, brows and lips. Geometry never moves. |
+
+What we learned building it:
+
+- **The photo matters more than the face.** Ratings of one person vary across photos about half as much as they vary between people (Jenkins 2011, White 2017), and facial-ratio "looksmax" scores barely predict ratings. So the tools score the picture, not bone structure.
+- **Swipe-likability is not the bar on curated apps.** Raters happily score a flash snapshot or a dog on a couch highly; Raya-style profiles want frames that look shot on purpose. Use the scores to rank, then pick by eye.
+- **A set needs range, not six of the same.** One editorial lead, one daylight face, one real activity, one candid, one selfie at most. Six black-tie photos read as no personality.
+- **Your best photos are rarely in one library.** Check the phone library, Google Photos face groups, Lightroom, old Instagram posts and photographer deliveries. The vision screener also misses younger versions of you, so look at old folders by eye.
+- **Never reshape a face.** Warping a crop or running face restoration is the fastest way to look "off". Check every crop's aspect ratio.
+
 ## Good to know
 
 - **Start from originals.** Phone JPEGs that already have heavy HDR baked in get held for "over-processed" no matter what. Start from untouched originals or ProRAW.

@@ -21,7 +21,7 @@ PERSONAS = [
     "Ava, 33, restaurant group owner in Miami Beach. Has dated everyone; wants confidence, taste, charisma, a real life.",
 ]
 PROMPT = """You are {p}
-You are swiping on Raya. Read each numbered photo below; they are all the same man (29). Judge him the way you
+You are swiping on Raya. Read each numbered photo below; they are all the same man. Judge him the way you
 honestly would from that photo. For EACH photo return: "id", "attractive" (1.0-10.0, decimals, 5.5 = typical guy on
 the app, be honest not polite), "swipe" (true/false), "likes" (max 10 words), "dislikes" (max 10 words).
 Then add one final object {{"id":"overall","best_photo": "<id>", "overall_attractive": 1-10, "would_match": true/false,
