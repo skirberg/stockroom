@@ -68,6 +68,7 @@ Same engine, pointed at photos of one person instead of stock.
 | `grade.py folder/` | Three independent vision raters (Photofeeler's attractive / trustworthy / confident scale) times a technical check on face size, sharpness and exposure. |
 | `panel.py folder/` | Six simulated dating-app personas rate each photo and pick the one they'd want first. A simulation, not real people. |
 | `enhance.py` | Real-ESRGAN upscale blended with Lanczos. Face restoration is off by default: GFPGAN visibly changed features even at 35%. |
+| `beauty.py photos...` | Predicted face-attractiveness rating (1-5) per photo from a ResNet-50 trained on SCUT-FBP5500 (5,500 faces, ~60 human raters each; card reports r ~0.88). Face only: it can't see body, lens distortion or setting. |
 | `touchup.py in.jpg out.jpg` | MediaPipe 478-point landmarks drive light and shading only: a jaw shadow, gentle face light, skin smoothing at 25% that skips eyes, brows and lips. Geometry never moves. |
 
 What we learned building it:
