@@ -161,7 +161,7 @@ def tone(x):
         if 0.04 < cast and not warm_scene:
             gain = 1 + 0.4 * (np.clip(gain, 0.8, 1.25) - 1)
             x = np.clip(x * gain, 0, 1)
-            notes.append(f"WB {np.round(gain, 3).tolist()}")
+            notes.append("WB " + " ".join(f"{c}×{float(v):.2f}" for c, v in zip("RGB", gain)))
     # local contrast: CLAHE on L, blended 30%
     lab = cv2.cvtColor((x * 65535).astype(np.uint16).astype(np.float32) / 65535, cv2.COLOR_RGB2LAB)
     L = lab[..., 0] / 100
