@@ -10,8 +10,6 @@ python stockroom.py ~/Pictures/trip -o ~/Pictures/trip-stock
 
 Every run ends in a review sheet: before and after, the verdict, why, and the keywords it wrote.
 
-<p align="center"><img src="docs/review.jpg" width="720" alt="stockroom review sheet: a photo marked SUBMIT 6/10 with its title, edits, QA numbers and 49 keywords."></p>
-
 ## What you get
 
 | File | What it is |
