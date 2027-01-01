@@ -75,7 +75,7 @@ def level_angle(x):
     g = (luma(small(x, 1600)) * 255).astype(np.uint8)
     h, w = g.shape
     edges = cv2.Canny(cv2.GaussianBlur(g, (5, 5), 0), 50, 150)
-    lines = cv2.HoughLinesP(edges, 1, np.pi / 720, threshold=120, minLineLength=int(0.22 * w), maxLineGap=12)
+    lines = cv2.HoughLinesP(edges, 1, np.pi / 720, threshold=120, minLineLength=int(0.22 * w), maxLineGap=40)  # a tilt under 1 degree breaks into long steps; 12 missed it
     if lines is None:
         return 0.0, "no straight lines"
     hz, vt = [], []
